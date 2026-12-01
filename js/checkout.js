@@ -363,38 +363,42 @@ async function placeOrder() {
     notes: notes
   };
 
+  const isUuid = (v) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
   try {
     const order = await db.insert('orders', orderData);
     const orderId = order[0]?.id;
 
-    if (orderId) {
-      // Insert order items
-      const orderItems = items.map(item => ({
-        order_id: orderId,
-        product_id: item.product_id,
-        variation_id: item.variation_id !== item.product_id + '_default' ? item.variation_id : null,
-        product_name: item.product_name,
-        variation_label: item.variation_label,
-        quantity: item.quantity,
-        price_usd: item.price_usd,
-        image_url: item.image_url
-      }));
-      await db.insert('order_items', orderItems);
+    if (!orderId) {
+      throw new Error('Order was not persisted to the database.');
+    }
 
-      // Increment promo code usage
-      if (appliedPromo?.id) {
-        try {
-          await fetch(`${SUPABASE_URL}/rest/v1/promo_codes?id=eq.${appliedPromo.id}`, {
-            method: 'PATCH',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': SUPABASE_ANON_KEY,
-              'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-            },
-            body: JSON.stringify({ usage_count: (await getPromoUsageCount(appliedPromo.id)) + 1 })
-          });
-        } catch(e) { /* non-critical */ }
-      }
+    // Insert order items (guard non-UUID fallback IDs as null to avoid FK/type errors)
+    const orderItems = items.map(item => ({
+      order_id: orderId,
+      product_id: isUuid(item.product_id) ? item.product_id : null,
+      variation_id: (item.variation_id !== item.product_id + '_default' && isUuid(item.variation_id)) ? item.variation_id : null,
+      product_name: item.product_name,
+      variation_label: item.variation_label,
+      quantity: item.quantity,
+      price_usd: item.price_usd,
+      image_url: item.image_url
+    }));
+    await db.insert('order_items', orderItems);
+
+    // Increment promo code usage
+    if (appliedPromo?.id) {
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/promo_codes?id=eq.${appliedPromo.id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({ usage_count: (await getPromoUsageCount(appliedPromo.id)) + 1 })
+        });
+      } catch(e) { /* non-critical */ }
     }
 
     // Save order for invoice generation
@@ -408,11 +412,9 @@ async function placeOrder() {
     sendInvoiceEmail(orderData, items);
   } catch(err) {
     console.error('Order error:', err);
-    // Still show success with tracking code (graceful fallback)
-    LS.set('last_order_data', JSON.stringify({ order: orderData, items: items }));
-    Cart.clear();
-    showSuccess(trackingCode);
-    sendInvoiceEmail(orderData, items);
+    btn.textContent = '🔒 Place Order';
+    btn.disabled = false;
+    showToast('Unable to complete your order right now. Please try again or contact support.', 'error');
   }
 }
 window.placeOrder = placeOrder;

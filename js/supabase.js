@@ -40,6 +40,7 @@ const db = {
       if (stored) localItems = JSON.parse(stored) || [];
     } catch(e) {}
 
+    let finalData = dbData || [];
     if (localItems.length > 0) {
       const map = new Map();
       (dbData || []).forEach(item => map.set(item.id, item));
@@ -64,10 +65,6 @@ const db = {
           return true;
         });
       }
-    }
-
-    let finalData = dbData || [];
-    if (localItems.length > 0) {
       finalData = merged;
     }
     

@@ -1061,6 +1061,8 @@ async function viewOrder(id) {
       <div class="od-row"><span>Payment Method</span><span>${order.payment_method}</span></div>
       <div class="od-row"><span>Research Purpose</span><span>${order.reason_for_purchase || '—'}</span></div>
       <div class="od-row"><span>Currency</span><span>${order.currency}</span></div>
+      ${order.subtotal_usd != null ? `<div class="od-row"><span>Subtotal (USD)</span><span>$${parseFloat(order.subtotal_usd).toFixed(2)}</span></div>` : ''}
+      ${order.shipping_usd != null ? `<div class="od-row"><span>Shipping (USD)</span><span>$${parseFloat(order.shipping_usd).toFixed(2)}</span></div>` : ''}
       <div class="od-row"><span>Total (USD)</span><span><strong>$${parseFloat(order.total_usd).toFixed(2)}</strong></span></div>
       ${order.promo_code ? `
       <div class="od-row" style="color:#C8A96A;"><span>Promo Code</span><span><strong>${order.promo_code} (${order.promo_discount_percent}% off, -$${parseFloat(order.promo_discount_amount||0).toFixed(2)})</strong></span></div>` : ''}
