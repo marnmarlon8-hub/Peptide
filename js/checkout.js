@@ -51,7 +51,7 @@ function renderSummary() {
   if (summaryItems) {
     summaryItems.innerHTML = items.map(item => `
       <div class="summary-item">
-        <img class="summary-item-img" src="${item.image_url||'assets/images/bpc157.png'}" alt="${item.product_name}" onerror="this.src='assets/images/bpc157.png'">
+        <img class="summary-item-img" src="${item.image_url || 'assets/images/bpc157.png'}" alt="${item.product_name}" onerror="this.src='assets/images/bpc157.png'">
         <div class="summary-item-info">
           <div class="summary-item-name">${item.product_name}</div>
           <div class="summary-item-var">${item.variation_label} × ${item.quantity}</div>
@@ -398,7 +398,7 @@ async function placeOrder() {
           },
           body: JSON.stringify({ usage_count: (await getPromoUsageCount(appliedPromo.id)) + 1 })
         });
-      } catch(e) { /* non-critical */ }
+      } catch (e) { /* non-critical */ }
     }
 
     // Save order for invoice generation
@@ -407,10 +407,10 @@ async function placeOrder() {
     // Show success
     Cart.clear();
     showSuccess(trackingCode);
-    
+
     // Send emails asynchronously
     sendInvoiceEmail(orderData, items);
-  } catch(err) {
+  } catch (err) {
     console.error('Order error:', err);
     btn.textContent = '🔒 Place Order';
     btn.disabled = false;
@@ -419,22 +419,22 @@ async function placeOrder() {
 }
 window.placeOrder = placeOrder;
 
-async function getPromoUsageCount(promoId) {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/promo_codes?id=eq.${promoId}&select=usage_count`,
-      { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }});
-    const data = await res.json();
-    return data[0]?.usage_count || 0;
-  } catch(e) { return 0; }
-}
+  async function getPromoUsageCount(promoId) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/promo_codes?id=eq.${promoId}&select=usage_count`,
+        { headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` } });
+      const data = await res.json();
+      return data[0]?.usage_count || 0;
+    } catch (e) { return 0; }
+  }
 
-async function sendInvoiceEmail(order, items) {
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.tracking_code}`;
-  const shippingAmt = (order.shipping_usd || SHIPPING_FEE_USD).toFixed(2);
-  const subtotalAmt = parseFloat(order.subtotal_usd).toFixed(2);
-  const totalAmt = parseFloat(order.total_usd).toFixed(2);
+  async function sendInvoiceEmail(order, items) {
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.tracking_code}`;
+    const shippingAmt = (order.shipping_usd || SHIPPING_FEE_USD).toFixed(2);
+    const subtotalAmt = parseFloat(order.subtotal_usd).toFixed(2);
+    const totalAmt = parseFloat(order.total_usd).toFixed(2);
 
-  const itemsHtml = items.map(item => `
+    const itemsHtml = items.map(item => `
     <tr>
       <td style="padding:12px 14px;border-bottom:1px solid #eee;font-size:14px;">${item.product_name} <span style="color:#888;">(${item.variation_label})</span></td>
       <td style="padding:12px 14px;border-bottom:1px solid #eee;text-align:center;font-size:14px;">${item.quantity}</td>
@@ -442,13 +442,13 @@ async function sendInvoiceEmail(order, items) {
     </tr>
   `).join('');
 
-  const promoRow = order.promo_code ? `
+    const promoRow = order.promo_code ? `
     <tr>
       <td colspan="2" style="padding:8px 14px;text-align:right;color:#C8A96A;font-size:13px;">Promo (${order.promo_code} — ${order.promo_discount_percent}% off):</td>
       <td style="padding:8px 14px;text-align:right;color:#C8A96A;font-size:13px;">-$${parseFloat(order.promo_discount_amount).toFixed(2)}</td>
     </tr>` : '';
 
-  const htmlContent = `
+    const htmlContent = `
     <div style="font-family:'Inter',Helvetica,Arial,sans-serif;max-width:620px;margin:0 auto;background:#fff;border:1px solid #e0e8e8;border-radius:12px;overflow:hidden;">
 
       <!-- Header -->
@@ -464,7 +464,7 @@ async function sendInvoiceEmail(order, items) {
           <h2 style="color:#06332F;margin:0 0 14px 0;font-size:17px;border-bottom:1px solid #e0e8e8;padding-bottom:10px;">Order Confirmation &amp; Invoice</h2>
           <table style="width:100%;border-collapse:collapse;font-size:14px;">
             <tr><td style="padding:4px 0;color:#888;width:150px;">Tracking Number</td><td style="padding:4px 0;font-weight:700;color:#06332F;">${order.tracking_code}</td></tr>
-            <tr><td style="padding:4px 0;color:#888;">Order Date</td><td style="padding:4px 0;">${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</td></tr>
+            <tr><td style="padding:4px 0;color:#888;">Order Date</td><td style="padding:4px 0;">${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</td></tr>
             <tr><td style="padding:4px 0;color:#888;">Customer</td><td style="padding:4px 0;">${order.full_name}</td></tr>
             <tr><td style="padding:4px 0;color:#888;">Shipping To</td><td style="padding:4px 0;">${order.address}, ${order.city}, ${order.country}</td></tr>
             <tr><td style="padding:4px 0;color:#888;">Payment Method</td><td style="padding:4px 0;font-weight:600;">${order.payment_method}</td></tr>
@@ -504,7 +504,7 @@ async function sendInvoiceEmail(order, items) {
           </p>
           <div style="background:rgba(200,169,106,0.12);border:1.5px solid rgba(200,169,106,0.45);border-radius:10px;padding:16px 20px;text-align:center;margin-bottom:16px;">
             <p style="margin:0 0 4px 0;font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.15em;">Text or Message Us to Confirm Payment</p>
-            <p style="margin:0;font-size:26px;font-weight:700;color:#C8A96A;letter-spacing:2px;">(661) 293-7097</p>
+            <p style="margin:0;font-size:26px;font-weight:700;color:#C8A96A;letter-spacing:2px;"><a href="sms:+16692097927" style="color:#C8A96A;text-decoration:none;">+1 (669) 209-7927</a></p>
           </div>
           <p style="margin:0;font-size:12.5px;color:rgba(255,255,255,0.6);line-height:1.7;">
             &#128274; <em>For security and swift processing, please include your order tracking number
@@ -525,35 +525,35 @@ async function sendInvoiceEmail(order, items) {
       <!-- Footer -->
       <div style="background:#f7fbfb;border-top:1px solid #e0e8e8;padding:20px 40px;text-align:center;color:#aaa;font-size:12px;">
         <p style="margin:0 0 4px 0;">&#9879; All compounds are for <em>in vitro</em> / laboratory research use only. Not for human or animal administration.</p>
-        <p style="margin:0;">Labsourced &nbsp;|&nbsp; support@labsourced.co &nbsp;|&nbsp; (661) 293-7097</p>
+        <p style="margin:0;">Labsourced &nbsp;|&nbsp; support@labsourced.co &nbsp;|&nbsp; <a href="sms:+16692097927" style="color:#aaa;text-decoration:none;">+1 (669) 209-7927</a></p>
       </div>
     </div>
   `;
 
-  try {
-    await fetch('/api/send-email', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: 'Labsourced <support@labsourced.co>',
-        to: [order.email, 'support@labsourced.co'],
-        subject: `Labsourced Invoice — Order ${order.tracking_code} | Action Required`,
-        html: htmlContent
-      })
-    });
-  } catch(e) {
-    console.error('Email send failed', e);
+    try {
+      await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: 'Labsourced <support@labsourced.co>',
+          to: [order.email, 'support@labsourced.co'],
+          subject: `Labsourced Invoice — Order ${order.tracking_code} | Action Required`,
+          html: htmlContent
+        })
+      });
+    } catch (e) {
+      console.error('Email send failed', e);
+    }
   }
-}
 
 
-function showSuccess(trackingCode) {
-  document.querySelectorAll('.checkout-step-panel').forEach(p => p.classList.remove('active'));
-  document.getElementById('step5').classList.add('active');
+  function showSuccess(trackingCode) {
+    document.querySelectorAll('.checkout-step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('step5').classList.add('active');
 
-  const display = document.getElementById('trackingDisplay');
-  if (display) {
-    display.innerHTML = `
+    const display = document.getElementById('trackingDisplay');
+    if (display) {
+      display.innerHTML = `
       <div class="td-label">Your Tracking Number</div>
       <div class="td-code">${trackingCode}</div>
       <div style="margin-top: 2rem;">
@@ -563,11 +563,11 @@ function showSuccess(trackingCode) {
         </a>
       </div>
     `;
+    }
+
+    // Save tracking to localStorage
+    LS.set('last_tracking', trackingCode);
+
+    // Update step indicators
+    document.querySelectorAll('.co-step').forEach(s => s.classList.add('completed'));
   }
-
-  // Save tracking to localStorage
-  LS.set('last_tracking', trackingCode);
-
-  // Update step indicators
-  document.querySelectorAll('.co-step').forEach(s => s.classList.add('completed'));
-}
