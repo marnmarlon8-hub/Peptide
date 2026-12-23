@@ -254,3 +254,12 @@ s1.charset='UTF-8';
 s1.setAttribute('crossorigin','*');
 s0.parentNode.insertBefore(s1,s0);
 })();
+
+function openLiveChat() {
+  if (window.Tawk_API && typeof window.Tawk_API.maximize === 'function') {
+    window.Tawk_API.maximize();
+  } else if (typeof showToast === 'function') {
+    showToast('Live chat is loading — please try the chat icon in the bottom-right corner or email contact@labsourced.site.', 'info');
+  }
+}
+window.openLiveChat = openLiveChat;

@@ -1280,7 +1280,7 @@ const PAGE_DEFAULTS = {
 <p>We implement SSL encryption and industry-standard security practices to protect your data.</p>
 
 <h3>5. Contact Us</h3>
-<p>Email: <a href="mailto:privacy@labsourced.co">privacy@labsourced.co</a></p>`
+<p>Email: <a href="mailto:contact@labsourced.site">contact@labsourced.site</a></p>`
   },
   'terms-conditions': {
     title: 'Terms & Conditions',
@@ -1300,7 +1300,7 @@ const PAGE_DEFAULTS = {
 <p>Labsourced shall not be liable for any indirect, incidental, or consequential damages resulting from your use of our products.</p>
 
 <h3>5. Contact</h3>
-<p>For questions: legal@labsourced.co</p>`
+<p>For questions: contact@labsourced.site</p>`
   },
   'shipping-policy': {
     title: 'Shipping Policy',
@@ -1350,7 +1350,7 @@ const PAGE_DEFAULTS = {
 </ul>
 
 <h3>Contact</h3>
-<p>For refund inquiries: <a href="mailto:support@labsourced.co">support@labsourced.co</a></p>`
+<p>For refund inquiries: <a href="mailto:contact@labsourced.site">contact@labsourced.site</a></p>`
   }
 };
 
@@ -1462,13 +1462,13 @@ const DEFAULT_FAQS = [
   { q: "Do you ship internationally?", a: "Yes, we ship to most countries worldwide. It is the customer's responsibility to ensure that importing research chemicals is permitted in their jurisdiction. Please review your local regulations before ordering." },
   { q: "How should I store my peptides?", a: "Lyophilized (freeze-dried) peptides should be stored at -20°C or below, away from light and moisture. Once reconstituted, peptides should be refrigerated at 2–8°C and used within a reasonable timeframe." },
   { q: "What is the shelf life of your peptides?", a: "Lyophilized peptides stored properly at -20°C typically have a shelf life of 24 months or more. Reconstituted peptides should generally be used within 30 days when stored at 2–8°C." },
-  { q: "Can I request a Certificate of Analysis for a specific batch?", a: "Yes. COA documents are available for every batch we sell. Contact our support team at support@labsourced.co with your order number and batch reference to request documentation." },
-  { q: "Do you offer bulk or wholesale pricing?", a: "Yes. We offer competitive pricing for bulk and wholesale orders. Please contact us directly at support@labsourced.co to discuss your requirements and receive a customised quote." },
+  { q: "Can I request a Certificate of Analysis for a specific batch?", a: "Yes. COA documents are available for every batch we sell. Contact our support team at contact@labsourced.site with your order number and batch reference to request documentation." },
+  { q: "Do you offer bulk or wholesale pricing?", a: "Yes. We offer competitive pricing for bulk and wholesale orders. Please contact us directly at contact@labsourced.site to discuss your requirements and receive a customised quote." },
   { q: "What payment methods do you accept?", a: "We accept major credit cards, bank transfers, and other approved payment methods. All transactions are secured with industry-standard encryption for your protection." },
   { q: "What is your refund policy?", a: "We offer refunds or replacements for products that are damaged, defective, or do not match their Certificate of Analysis. Please review our full Refund Policy page for complete terms and conditions." },
   { q: "Can I track my order?", a: "Yes. A tracking number is provided via email as soon as your order is dispatched. You can also use our Track Order page on the website to check real-time delivery status." },
   { q: "Are your products suitable for human consumption?", a: "No. All Labsourced products are sold strictly for research purposes only and are not intended for human or animal consumption, therapeutic use, or any application outside of laboratory research." },
-  { q: "How do I contact customer support?", a: "You can reach our support team at support@labsourced.co. We aim to respond to all inquiries within 24 business hours. For urgent matters, please include 'URGENT' in your subject line." }
+  { q: "How do I contact customer support?", a: "You can reach our support team at contact@labsourced.site. We aim to respond to all inquiries within 24 business hours. For urgent matters, please include 'URGENT' in your subject line." }
 ];
 
 let adminFaqs = [];

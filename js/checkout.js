@@ -525,7 +525,7 @@ window.placeOrder = placeOrder;
       <!-- Footer -->
       <div style="background:#f7fbfb;border-top:1px solid #e0e8e8;padding:20px 40px;text-align:center;color:#aaa;font-size:12px;">
         <p style="margin:0 0 4px 0;">&#9879; All compounds are for <em>in vitro</em> / laboratory research use only. Not for human or animal administration.</p>
-        <p style="margin:0;">Labsourced &nbsp;|&nbsp; support@labsourced.co &nbsp;|&nbsp; <a href="sms:+16692097927" style="color:#aaa;text-decoration:none;">+1 (669) 209-7927</a></p>
+        <p style="margin:0;">Labsourced &nbsp;|&nbsp; contact@labsourced.site &nbsp;|&nbsp; <a href="sms:+16692097927" style="color:#aaa;text-decoration:none;">+1 (669) 209-7927</a></p>
       </div>
     </div>
   `;
@@ -535,8 +535,8 @@ window.placeOrder = placeOrder;
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from: 'Labsourced <support@labsourced.co>',
-          to: [order.email, 'support@labsourced.co'],
+          from: 'Labsourced <contact@labsourced.site>',
+          to: [order.email, 'contact@labsourced.site'],
           subject: `Labsourced Invoice — Order ${order.tracking_code} | Action Required`,
           html: htmlContent
         })
