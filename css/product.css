@@ -44,9 +44,22 @@
 /* Info Side */
 .pd-badge { display: inline-block; background: #06332F; color: #C8A96A; font-family: 'Inter', sans-serif; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: .3rem .8rem; border-radius: 20px; margin-bottom: .75rem; }
 .pd-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: #111; line-height: 1.1; margin-bottom: .5rem; }
-.pd-rating-row { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+.pd-rating-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
 .pd-stars { color: #C8A96A; font-size: 1.1rem; letter-spacing: .05em; }
 .pd-review-count { font-family: 'Inter', sans-serif; font-size: .85rem; color: #888; }
+.pd-rating-link { text-decoration: none; transition: color .2s; }
+.pd-rating-link:hover { color: #06332F; text-decoration: underline; }
+.pd-verified-pill {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: rgba(6,51,47,.07); border: 1px solid rgba(6,51,47,.14);
+  color: #06332F; font-family: 'Inter', sans-serif; font-size: .74rem;
+  font-weight: 600; padding: .28rem .7rem; border-radius: 50px;
+}
+.pd-no-reviews-link {
+  font-family: 'Inter', sans-serif; font-size: .82rem; color: #777;
+  text-decoration: none; border-bottom: 1px dashed #ccc; transition: color .2s, border-color .2s;
+}
+.pd-no-reviews-link:hover { color: #06332F; border-color: #06332F; }
 .pd-short-desc { font-family: 'Inter', sans-serif; font-size: .95rem; color: #555; line-height: 1.7; margin-bottom: 2rem; }
 
 .pd-variations-label { font-family: 'Inter', sans-serif; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #999; margin-bottom: .75rem; }
@@ -114,6 +127,9 @@
 .rs-big-rating { font-family: 'Cormorant Garamond', serif; font-size: 3.5rem; font-weight: 700; color: #06332F; }
 .rs-stars { font-size: 1.4rem; color: #C8A96A; }
 .rs-count { font-family: 'Inter', sans-serif; font-size: .85rem; color: #888; }
+.reviews-empty-state { font-family: 'Inter', sans-serif; }
+.reviews-empty-state strong { display: block; font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: #06332F; margin-bottom: .25rem; }
+.reviews-empty-state p { font-size: .88rem; color: #777; margin: 0; line-height: 1.6; }
 
 .reviews-list { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 3rem; }
 .review-card { background: #fff; border-radius: 16px; padding: 1.5rem; border: 1px solid #eee; }

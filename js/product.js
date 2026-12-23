@@ -46,10 +46,7 @@ async function loadProduct() {
   if (!product) {
     product = STATIC_PRODUCT_DATA[slug];
     if (!product) { window.location.href = 'shop.html'; return; }
-    reviews = [
-      { reviewer_name:'Dr. James M.', rating:5, title:'Exceptional Quality', body:'The purity and consistency have significantly improved the reliability of our ongoing research. Exceptional quality.', created_at: new Date().toISOString() },
-      { reviewer_name:'Sarah T.', rating:5, title:'Perfect Results', body:'Shipping was remarkably fast, and the packaging reflects their premium standards. Yielded perfect analytical results.', created_at: new Date().toISOString() }
-    ];
+    reviews = [];
   }
 
   currentProduct = product;
@@ -69,7 +66,8 @@ function renderProductDetail(product, reviews) {
 
   const imgSrc = (product.image_urls && product.image_urls[0]) || 'assets/images/bpc157.png';
   const badge = product.is_bestseller ? 'Best Seller' : (product.is_featured ? 'Featured' : '');
-  const avgRating = reviews.length ? (reviews.reduce((s,r) => s + r.rating, 0) / reviews.length).toFixed(1) : '5.0';
+  const hasReviews = reviews.length > 0;
+  const avgRating = hasReviews ? (reviews.reduce((s,r) => s + r.rating, 0) / reviews.length).toFixed(1) : null;
   const specs = product.specifications || {};
   const coas = product.coa_urls || [];
 
@@ -129,8 +127,11 @@ function renderProductDetail(product, reviews) {
       ${badge ? `<div class="pd-badge">${badge}</div>` : ''}
       <h1 class="pd-title">${product.name}</h1>
       <div class="pd-rating-row">
-        <span class="pd-stars">${'★'.repeat(Math.round(parseFloat(avgRating)))}${'☆'.repeat(5-Math.round(parseFloat(avgRating)))}</span>
-        <span class="pd-review-count">${avgRating} (${reviews.length} review${reviews.length !== 1 ? 's' : ''})</span>
+        ${hasReviews
+          ? `<span class="pd-stars">${'★'.repeat(Math.round(parseFloat(avgRating)))}${'☆'.repeat(5-Math.round(parseFloat(avgRating)))}</span>
+             <a href="#reviewsSection" class="pd-review-count pd-rating-link">${avgRating} (${reviews.length} review${reviews.length !== 1 ? 's' : ''})</a>`
+          : `<span class="pd-verified-pill">✓ HPLC Lab Verified</span>
+             <a href="#reviewForm" class="pd-no-reviews-link">No reviews yet · Be the first to review</a>`}
       </div>
       <p class="pd-short-desc">${product.short_description || ''}</p>
 
@@ -312,8 +313,20 @@ window.showTab = showTab;
 function renderReviews(reviews) {
   const summary = document.getElementById('reviewsSummary');
   const list = document.getElementById('reviewsList');
-  if (!summary || !list || !reviews.length) return;
+  if (!summary || !list) return;
 
+  if (!reviews.length) {
+    summary.innerHTML = `
+      <div class="reviews-empty-state">
+        <strong>No verified reviews yet</strong>
+        <p>Ordered ${currentProduct?.name || 'this compound'} for your research? Share feedback on purity, packaging, or delivery below.</p>
+      </div>`;
+    list.innerHTML = '';
+    list.style.display = 'none';
+    return;
+  }
+
+  list.style.display = '';
   const avg = (reviews.reduce((s,r) => s + r.rating, 0) / reviews.length).toFixed(1);
   summary.innerHTML = `
     <div class="rs-big-rating">${avg}</div>
@@ -447,6 +460,17 @@ async function loadRelatedProducts(product) {
 
   if (!related.length) { section.style.display = 'none'; return; }
 
+  let relatedReviews = [];
+  try {
+    const relIds = related.map(p => p.id).filter(Boolean);
+    if (relIds.length) {
+      relatedReviews = await db.query('reviews', {
+        select: 'product_id,rating',
+        filter: { 'product_id': `in.(${relIds.join(',')})`, 'is_approved': 'eq.true' }
+      });
+    }
+  } catch(e) { relatedReviews = []; }
+
   section.style.display = 'block';
   grid.innerHTML = related.map(p => {
     const img = localStorage.getItem(`admin_prod_img_${p.id}`)
@@ -455,6 +479,11 @@ async function loadRelatedProducts(product) {
     const firstPrice = p.vars && p.vars[0] ? p.vars[0].price_usd : 0;
     const badge = p.is_bestseller ? '<span class="pc-badge bestseller">Best Seller</span>'
                 : p.is_featured   ? '<span class="pc-badge featured">Featured</span>' : '';
+    const pRevs = (relatedReviews || []).filter(r => r.product_id === p.id);
+    const pAvg = pRevs.length ? (pRevs.reduce((s, r) => s + r.rating, 0) / pRevs.length).toFixed(1) : null;
+    const ratingHtml = pRevs.length
+      ? `<div class="rating">${'★'.repeat(Math.round(parseFloat(pAvg)))}${'☆'.repeat(5 - Math.round(parseFloat(pAvg)))} <span>${pAvg} (${pRevs.length})</span></div>`
+      : `<div class="rating rating--verified">✓ HPLC Tested · 99%+ Purity</div>`;
 
     const varOptions = p.vars && p.vars.length
       ? p.vars.map((v, i) => `<option value="${v.id}" data-price="${v.price_usd}" data-label="${v.label}"${i === 0 ? ' selected' : ''}>${v.label} — ${formatPrice(v.price_usd)}</option>`).join('')
@@ -474,7 +503,7 @@ async function loadRelatedProducts(product) {
         </div>
       </div>
       <div class="product-info">
-        <div class="rating">★★★★★ <span>(${Math.floor(Math.random() * 80 + 40)})</span></div>
+        ${ratingHtml}
         <a href="product.html?slug=${p.slug}" class="product-name-link"><h3 class="product-name">${p.name}</h3></a>
         <p class="product-short-desc">${p.short_description || ''}</p>
         ${varOptions ? `

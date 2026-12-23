@@ -44,10 +44,17 @@ async function loadFeaturedProducts() {
     grid.innerHTML = featured.slice(0,6).map(p => {
       const vars = variations.filter(v => v.product_id === p.id);
       const firstVar = vars[0];
-      const productReviews = reviews.filter(r => r.product_id === p.id);
-      const avgRating = productReviews.length
+      const productReviews = (reviews || []).filter(r => r.product_id === p.id);
+      const hasReviews = productReviews.length > 0;
+      const avgRating = hasReviews
         ? (productReviews.reduce((s, r) => s + r.rating, 0) / productReviews.length).toFixed(1)
-        : '5.0';
+        : null;
+      const ratingHtml = hasReviews
+        ? `<div class="rating">
+             ${'★'.repeat(Math.round(parseFloat(avgRating)))}${'☆'.repeat(5 - Math.round(parseFloat(avgRating)))}
+             <span>${avgRating} (${productReviews.length})</span>
+           </div>`
+        : `<div class="rating rating--verified">✓ HPLC Tested · 99%+ Purity</div>`;
       // Image priority: Supabase URL first (works on ALL devices), then localStorage cache as fallback
       const imgSrc = ((p.image_urls && p.image_urls[0]) ? p.image_urls[0] : null)
         || localStorage.getItem(`admin_prod_img_${p.id}`)
@@ -70,10 +77,7 @@ async function loadFeaturedProducts() {
             </div>
           </div>
           <div class="product-info">
-            <div class="rating">
-              ${'★'.repeat(Math.round(parseFloat(avgRating)))}${'☆'.repeat(5 - Math.round(parseFloat(avgRating)))}
-              <span>(${productReviews.length || Math.floor(Math.random()*100+50)})</span>
-            </div>
+            ${ratingHtml}
             <a href="product.html?slug=${p.slug}" class="product-name-link">
               <h3 class="product-name">${p.name}</h3>
             </a>
@@ -192,7 +196,7 @@ function loadStaticFallbackProducts() {
         </div>
       </div>
       <div class="product-info">
-        <div class="rating">★★★★★ <span>(${p.reviews})</span></div>
+        <div class="rating rating--verified">✓ HPLC Tested · 99%+ Purity</div>
         <a href="product.html?slug=${p.slug}" class="product-name-link"><h3 class="product-name">${p.name}</h3></a>
         <div class="product-var-select-wrap">
           <select class="product-var-dropdown" id="homeVar-${p.id}" onchange="homeUpdatePrice('${p.id}', this)">

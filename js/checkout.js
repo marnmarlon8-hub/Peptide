@@ -404,12 +404,12 @@ async function placeOrder() {
     // Save order for invoice generation
     LS.set('last_order_data', JSON.stringify({ order: orderData, items: items }));
 
+    // Send confirmation & invoice email before showing completion screen
+    await sendInvoiceEmail(orderData, items);
+
     // Show success
     Cart.clear();
     showSuccess(trackingCode);
-
-    // Send emails asynchronously
-    sendInvoiceEmail(orderData, items);
   } catch (err) {
     console.error('Order error:', err);
     btn.textContent = '🔒 Place Order';
@@ -429,14 +429,15 @@ window.placeOrder = placeOrder;
   }
 
   async function sendInvoiceEmail(order, items) {
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${order.tracking_code}`;
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(order.tracking_code)}`;
     const shippingAmt = (order.shipping_usd || SHIPPING_FEE_USD).toFixed(2);
     const subtotalAmt = parseFloat(order.subtotal_usd).toFixed(2);
     const totalAmt = parseFloat(order.total_usd).toFixed(2);
 
     const itemsHtml = items.map(item => `
     <tr>
-      <td style="padding:12px 14px;border-bottom:1px solid #eee;font-size:14px;">${item.product_name} <span style="color:#888;">(${item.variation_label})</span></td>
+      <td style="padding:12px 14px;border-bottom:1px solid #eee;font-size:14px;">${esc(item.product_name)} <span style="color:#888;">(${esc(item.variation_label)})</span></td>
       <td style="padding:12px 14px;border-bottom:1px solid #eee;text-align:center;font-size:14px;">${item.quantity}</td>
       <td style="padding:12px 14px;border-bottom:1px solid #eee;text-align:right;font-size:14px;font-weight:600;">$${(item.price_usd * item.quantity).toFixed(2)}</td>
     </tr>
@@ -444,7 +445,7 @@ window.placeOrder = placeOrder;
 
     const promoRow = order.promo_code ? `
     <tr>
-      <td colspan="2" style="padding:8px 14px;text-align:right;color:#C8A96A;font-size:13px;">Promo (${order.promo_code} — ${order.promo_discount_percent}% off):</td>
+      <td colspan="2" style="padding:8px 14px;text-align:right;color:#C8A96A;font-size:13px;">Promo (${esc(order.promo_code)} — ${order.promo_discount_percent}% off):</td>
       <td style="padding:8px 14px;text-align:right;color:#C8A96A;font-size:13px;">-$${parseFloat(order.promo_discount_amount).toFixed(2)}</td>
     </tr>` : '';
 
@@ -463,11 +464,11 @@ window.placeOrder = placeOrder;
         <div style="background:#f7fbfb;border:1px solid #e0e8e8;border-radius:8px;padding:18px 22px;margin-bottom:28px;">
           <h2 style="color:#06332F;margin:0 0 14px 0;font-size:17px;border-bottom:1px solid #e0e8e8;padding-bottom:10px;">Order Confirmation &amp; Invoice</h2>
           <table style="width:100%;border-collapse:collapse;font-size:14px;">
-            <tr><td style="padding:4px 0;color:#888;width:150px;">Tracking Number</td><td style="padding:4px 0;font-weight:700;color:#06332F;">${order.tracking_code}</td></tr>
+            <tr><td style="padding:4px 0;color:#888;width:150px;">Tracking Number</td><td style="padding:4px 0;font-weight:700;color:#06332F;">${esc(order.tracking_code)}</td></tr>
             <tr><td style="padding:4px 0;color:#888;">Order Date</td><td style="padding:4px 0;">${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</td></tr>
-            <tr><td style="padding:4px 0;color:#888;">Customer</td><td style="padding:4px 0;">${order.full_name}</td></tr>
-            <tr><td style="padding:4px 0;color:#888;">Shipping To</td><td style="padding:4px 0;">${order.address}, ${order.city}, ${order.country}</td></tr>
-            <tr><td style="padding:4px 0;color:#888;">Payment Method</td><td style="padding:4px 0;font-weight:600;">${order.payment_method}</td></tr>
+            <tr><td style="padding:4px 0;color:#888;">Customer</td><td style="padding:4px 0;">${esc(order.full_name)}</td></tr>
+            <tr><td style="padding:4px 0;color:#888;">Shipping To</td><td style="padding:4px 0;">${esc(order.address)}, ${esc(order.city)}, ${esc(order.country)}</td></tr>
+            <tr><td style="padding:4px 0;color:#888;">Payment Method</td><td style="padding:4px 0;font-weight:600;">${esc(order.payment_method)}</td></tr>
           </table>
         </div>
 
@@ -497,9 +498,9 @@ window.placeOrder = placeOrder;
         <div style="background:linear-gradient(135deg,#041f1c 0%,#06332F 100%);border-radius:12px;padding:26px 28px;margin-bottom:28px;">
           <h3 style="margin:0 0 14px 0;font-size:16px;color:#C8A96A;">&#9889; Action Required: Complete Your Payment</h3>
           <p style="margin:0 0 16px 0;font-size:14px;line-height:1.75;color:rgba(255,255,255,0.88);">
-            Thank you for your order, <strong style="color:#fff;">${order.full_name}</strong>. Your research order is currently
+            Thank you for your order, <strong style="color:#fff;">${esc(order.full_name)}</strong>. Your research order is currently
             <strong style="color:#C8A96A;">pending payment</strong>. To finalise your order, please send
-            <strong style="color:#C8A96A;">$${totalAmt} USD</strong> via <strong style="color:#fff;">${order.payment_method}</strong>,
+            <strong style="color:#C8A96A;">$${totalAmt} USD</strong> via <strong style="color:#fff;">${esc(order.payment_method)}</strong>,
             by texting or messaging us at the number below:
           </p>
           <div style="background:rgba(200,169,106,0.12);border:1.5px solid rgba(200,169,106,0.45);border-radius:10px;padding:16px 20px;text-align:center;margin-bottom:16px;">
@@ -508,16 +509,17 @@ window.placeOrder = placeOrder;
           </div>
           <p style="margin:0;font-size:12.5px;color:rgba(255,255,255,0.6);line-height:1.7;">
             &#128274; <em>For security and swift processing, please include your order tracking number
-            <strong style="color:#C8A96A;">${order.tracking_code}</strong> in your message.
+            <strong style="color:#C8A96A;">${esc(order.tracking_code)}</strong> in your message.
             All transactions are handled with complete discretion. Your order will be dispatched within 24&#8211;48 hours of payment confirmation.</em>
           </p>
         </div>
 
         <!-- QR -->
         <div style="text-align:center;margin-bottom:28px;">
-          <p style="color:#888;font-size:13px;margin-bottom:10px;">Scan to Track Your Order</p>
+          <p style="color:#888;font-size:13px;margin-bottom:10px;">Scan or Click to Track Your Order</p>
           <img src="${qrUrl}" alt="Tracking QR Code" style="border:1px solid #e0e0e0;border-radius:6px;padding:6px;background:#fff;" width="110" height="110">
-          <p style="color:#aaa;font-size:11px;margin-top:6px;">${order.tracking_code}</p>
+          <p style="color:#aaa;font-size:11px;margin:6px 0 14px 0;">${esc(order.tracking_code)}</p>
+          <a href="https://www.labsourced.site/track.html" style="display:inline-block;background:#06332F;color:#C8A96A;text-decoration:none;font-size:13px;font-weight:600;padding:10px 22px;border-radius:6px;">Track Order Status</a>
         </div>
 
       </div>
@@ -531,16 +533,25 @@ window.placeOrder = placeOrder;
   `;
 
     try {
-      await fetch('/api/send-email', {
+      const bccList = order.email && order.email.toLowerCase() === 'contact@labsourced.site'
+        ? undefined
+        : ['contact@labsourced.site'];
+      const res = await fetch('/api/send-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: 'Labsourced <contact@labsourced.site>',
-          to: [order.email, 'contact@labsourced.site'],
+          to: [order.email],
+          bcc: bccList,
+          reply_to: 'contact@labsourced.site',
           subject: `Labsourced Invoice — Order ${order.tracking_code} | Action Required`,
           html: htmlContent
         })
       });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) {
+        console.error('Email send returned an error:', res.status, result);
+      }
     } catch (e) {
       console.error('Email send failed', e);
     }

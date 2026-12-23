@@ -850,6 +850,20 @@ ul {
     margin-left: 5px;
 }
 
+.rating--verified {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #06332F;
+    background: rgba(6, 51, 47, 0.06);
+    border: 1px solid rgba(6, 51, 47, 0.12);
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border-radius: 50px;
+    margin-bottom: 0.65rem;
+}
+
 .product-name {
     font-family: var(--font-heading);
     font-size: 1.5rem;
@@ -1736,5 +1750,81 @@ ul {
 @media (max-width: 600px) {
   .blog-grid { grid-template-columns: 1fr; }
   .testi-card { width: 280px; }
+}
+
+/* =============================================
+   TELEGRAM BUTTONS & FLOATING QUICK LINK
+   ============================================= */
+.btn-telegram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #229ED9;
+  color: #fff;
+  border: 1.5px solid #229ED9;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.btn-telegram:hover {
+  background: #1c8bc0;
+  border-color: #1c8bc0;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(34, 158, 217, 0.32);
+}
+
+.ls-telegram-fab {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 9998;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: linear-gradient(135deg, #229ED9 0%, #1682b8 100%);
+  color: #fff;
+  padding: 0.7rem 1.1rem;
+  border-radius: 50px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(34, 158, 217, 0.35), 0 2px 6px rgba(0, 0, 0, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.ls-telegram-fab:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(34, 158, 217, 0.45);
+  color: #fff;
+}
+.ls-telegram-fab svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .ls-telegram-fab {
+    left: 16px;
+    bottom: 18px;
+    padding: 0;
+    width: 50px;
+    height: 50px;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .ls-telegram-fab span {
+    display: none;
+  }
+  .ls-telegram-fab svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media print {
+  .ls-telegram-fab { display: none !important; }
 }
 

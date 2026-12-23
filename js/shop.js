@@ -44,17 +44,32 @@ async function loadShopProducts() {
       order: 'sort_order.asc'
     });
 
+    // 4. Load approved reviews
+    let reviews = [];
+    try {
+      reviews = await db.query('reviews', {
+        select: 'product_id,rating',
+        filter: { 'is_approved': 'eq.true' }
+      });
+    } catch (e) { reviews = []; }
+
     // Build category lookup: id => slug
     const catMap = {};
     allCategories.forEach(c => catMap[c.id] = c.slug);
 
-    allProducts = products.map(p => ({
-      ...p,
-      category_slug: catMap[p.category_id] || '',
-      // Image priority: Supabase URL first (works on ALL devices), then localStorage as fallback
-      img: (p.image_urls && p.image_urls[0]) || localStorage.getItem(`admin_prod_img_${p.id}`) || 'assets/images/bpc157.png',
-      vars: variations.filter(v => v.product_id === p.id).map(v => ({ id: v.id, label: v.label, price: parseFloat(v.price_usd) }))
-    }));
+    allProducts = products.map(p => {
+      const pRevs = (reviews || []).filter(r => r.product_id === p.id);
+      const avgRating = pRevs.length ? (pRevs.reduce((s, r) => s + r.rating, 0) / pRevs.length).toFixed(1) : null;
+      return {
+        ...p,
+        category_slug: catMap[p.category_id] || '',
+        // Image priority: Supabase URL first (works on ALL devices), then localStorage as fallback
+        img: (p.image_urls && p.image_urls[0]) || localStorage.getItem(`admin_prod_img_${p.id}`) || 'assets/images/bpc157.png',
+        vars: variations.filter(v => v.product_id === p.id).map(v => ({ id: v.id, label: v.label, price: parseFloat(v.price_usd) })),
+        reviewCount: pRevs.length,
+        avgRating
+      };
+    });
 
   } catch(e) {
     console.warn('Using static fallback:', e);
@@ -150,7 +165,9 @@ function renderProducts(products) {
           </div>
         </div>
         <div class="product-info">
-          <div class="rating">★★★★★ <span>(${Math.floor(Math.random()*100+80)})</span></div>
+          ${p.reviewCount > 0
+            ? `<div class="rating">${'★'.repeat(Math.round(parseFloat(p.avgRating)))}${'☆'.repeat(5 - Math.round(parseFloat(p.avgRating)))} <span>${p.avgRating} (${p.reviewCount})</span></div>`
+            : `<div class="rating rating--verified">✓ HPLC Tested · 99%+ Purity</div>`}
           <a href="product.html?slug=${p.slug}" class="product-name-link"><h3 class="product-name">${p.name}</h3></a>
           ${p.short_description ? `<p class="product-short-desc">${p.short_description}</p>` : ''}
           ${p.vars.length > 0 ? `

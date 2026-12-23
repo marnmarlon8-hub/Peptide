@@ -1088,14 +1088,59 @@ window.viewOrder = viewOrder;
 async function saveOrderStatus() {
   if (!editingOrderId) return;
   const status = document.getElementById('orderStatusSelect')?.value;
+  const existingOrder = allOrders.find(o => o.id === editingOrderId);
   try {
     await adminPatch('orders', { status, updated_at: new Date().toISOString() }, { 'id': `eq.${editingOrderId}` });
     closeModal('orderModalOverlay');
     showToast(`Order status updated to "${status}"`);
+    if (existingOrder && existingOrder.email && status && status !== existingOrder.status) {
+      sendOrderStatusEmail(existingOrder, status);
+    }
     await loadAllData();
   } catch(e) { alert('Error: ' + e.message); }
 }
 window.saveOrderStatus = saveOrderStatus;
+
+async function sendOrderStatusEmail(order, newStatus) {
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const html = `
+    <div style="font-family:'Inter',Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e0e8e8;border-radius:12px;overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#06332F 0%,#0b4a43 100%);padding:28px 36px;text-align:center;">
+        <h1 style="color:#fff;margin:0 0 4px 0;font-size:28px;font-weight:700;">Labsourced</h1>
+        <p style="color:rgba(200,169,106,0.9);margin:0;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">Order Status Update</p>
+      </div>
+      <div style="padding:30px 36px;">
+        <p style="margin:0 0 14px 0;font-size:15px;color:#222;">Hello <strong>${esc(order.full_name || 'Valued Researcher')}</strong>,</p>
+        <p style="margin:0 0 20px 0;font-size:14px;line-height:1.7;color:#555;">
+          Your order <strong style="color:#06332F;">${esc(order.tracking_code)}</strong> has been updated to:
+        </p>
+        <div style="background:#f7fbfb;border:1.5px solid #C8A96A;border-radius:10px;padding:16px 20px;text-align:center;margin-bottom:22px;">
+          <span style="font-size:18px;font-weight:700;color:#06332F;letter-spacing:0.5px;">${esc(newStatus)}</span>
+        </div>
+        <div style="text-align:center;margin-bottom:10px;">
+          <a href="https://www.labsourced.site/track.html" style="display:inline-block;background:#06332F;color:#C8A96A;text-decoration:none;font-size:13px;font-weight:600;padding:11px 24px;border-radius:6px;">Track Your Order</a>
+        </div>
+      </div>
+      <div style="background:#f7fbfb;border-top:1px solid #e0e8e8;padding:18px 36px;text-align:center;color:#aaa;font-size:12px;">
+        <p style="margin:0;">Labsourced &nbsp;|&nbsp; contact@labsourced.site &nbsp;|&nbsp; <a href="sms:+16692097927" style="color:#aaa;text-decoration:none;">+1 (669) 209-7927</a></p>
+      </div>
+    </div>`;
+  try {
+    await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: 'Labsourced <contact@labsourced.site>',
+        to: [order.email],
+        reply_to: 'contact@labsourced.site',
+        subject: `Labsourced Order ${order.tracking_code} — Status: ${newStatus}`,
+        html
+      })
+    });
+  } catch (e) {
+    console.warn('Status notification email failed:', e);
+  }
+}
 
 async function cancelOrder(id) {
   if (!confirm('Cancel this order?')) return;
